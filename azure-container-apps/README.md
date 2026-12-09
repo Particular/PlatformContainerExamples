@@ -11,7 +11,7 @@ This can be used as a starting point for a deployment script, but should not be 
 
 ```pwsh
 az deployment group create
-  --template-file main.bicep
+  --template-file ravendb/main.bicep
   --resource-group <DEPLOYMENT_RESOURCE_GROUP_NAME>
   --parameters
     serviceControlVersion=latest

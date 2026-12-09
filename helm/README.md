@@ -19,17 +19,17 @@ To install the chart just to have a look.
 This setup creates a `test-particular-platform` namespace.
 
 ```shell
-helm install --generate-name --create-namespace --namespace test-particular-platform .
+helm install --generate-name --create-namespace --namespace test-particular-platform ./ravendb
 ```
 
 To install the chart on a production environment.
 This setup creates a `particular-platform` namespace and adds the license to the chart and also references an extra values override file for extra customization.
 
 ```shell
-helm install --generate-name --create-namespace --namespace particular-platform -f <path to values overrides yaml file> --set-file licenseData=<path to license file>/license.xml .
+helm install --generate-name --create-namespace --namespace particular-platform -f <path to values overrides yaml file> --set-file licenseData=<path to license file>/license.xml ./ravendb
 ```
 
-Example of a values_override.yaml file. For more options see [values.yaml](./values.yaml)
+Example of a values_override.yaml file. For more options see [values.yaml](./ravendb/values.yaml)
 
 ```yaml
 transport:
