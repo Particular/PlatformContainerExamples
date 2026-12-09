@@ -46,7 +46,7 @@ The `compose-postgresql.yml` and `compose-sqlserver.yml` files run the same stac
 
 ### Usage
 
-Set `DATABASE_CONNECTIONSTRING` in `.env.postgresql` or `.env.sqlserver`, then:
+Set `DATABASE_CONNECTIONSTRING` in `.env.postgresql` or `.env.sqlserver`. That file is used for both compose interpolation (`--env-file`) and as the containers' `env_file`, so edit transport, license and tag settings there, not in `.env`. Then:
 
 ```pwsh
 docker compose -f compose-postgresql.yml --env-file .env.postgresql pull

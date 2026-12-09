@@ -11,7 +11,7 @@ services:
 
   servicecontrol:
     image: particular/servicecontrol:${SERVICECONTROL_TAG}
-    env_file: .env
+    env_file: .env.sqlserver
     ports:
       - "33333:33333"
     environment:
@@ -33,7 +33,7 @@ services:
 
   servicecontrol-audit:
     image: particular/servicecontrol-audit:${SERVICECONTROL_TAG}
-    env_file: .env
+    env_file: .env.sqlserver
     ports:
       - "44444:44444"
     environment:
@@ -55,7 +55,7 @@ services:
 
   servicecontrol-monitoring:
     image: particular/servicecontrol-monitoring:${SERVICECONTROL_TAG}
-    env_file: .env
+    env_file: .env.sqlserver
     restart: unless-stopped
     command: --setup-and-run
     ports:
