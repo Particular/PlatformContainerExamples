@@ -1,0 +1,17 @@
+{{- if .Values.error.bodyStorage.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "particular.error.fullname" . }}-bodies
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "particular.error.labels" . | nindent 4 }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- with .Values.error.bodyStorage.storageClassName }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.error.bodyStorage.size | quote }}
+{{- end }}
