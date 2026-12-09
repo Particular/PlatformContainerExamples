@@ -1,0 +1,102 @@
+name: service-platform
+
+services:
+  # Makes the message body volumes writable by the ServiceControl container user (UID 1654)
+  bodies-init:
+    image: busybox
+    command: chown 1654:1654 /bodies/error /bodies/audit
+    volumes:
+      - error-bodies:/bodies/error
+      - audit-bodies:/bodies/audit
+
+  servicecontrol:
+    image: particular/servicecontrol:${SERVICECONTROL_TAG}
+    env_file: .env
+    ports:
+      - "33333:33333"
+    environment:
+      SERVICECONTROL_STORAGETYPE: SQLServer
+      SERVICECONTROL_DATABASE_CONNECTIONSTRING: ${DATABASE_CONNECTIONSTRING:?Set DATABASE_CONNECTIONSTRING in the env file}
+      SERVICECONTROL_ERRORRETENTIONPERIOD: 15
+      SERVICECONTROL_MESSAGEBODY_STORAGETYPE: FileSystem
+      SERVICECONTROL_MESSAGEBODY_FILESYSTEM_STORAGEPATH: /var/servicecontrol/bodies
+      REMOTEINSTANCES: '[{"api_uri":"http://servicecontrol-audit:44444/api"}]'
+    volumes:
+      - error-bodies:/var/servicecontrol/bodies
+    command: --setup-and-run
+    restart: unless-stopped
+    depends_on:
+      bodies-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  servicecontrol-audit:
+    image: particular/servicecontrol-audit:${SERVICECONTROL_TAG}
+    env_file: .env
+    ports:
+      - "44444:44444"
+    environment:
+      SERVICECONTROL_AUDIT_STORAGETYPE: SQLServer
+      SERVICECONTROL_AUDIT_DATABASE_CONNECTIONSTRING: ${DATABASE_CONNECTIONSTRING:?Set DATABASE_CONNECTIONSTRING in the env file}
+      SERVICECONTROL_AUDIT_AUDITRETENTIONPERIOD: 30
+      SERVICECONTROL_AUDIT_MESSAGEBODY_STORAGETYPE: FileSystem
+      SERVICECONTROL_AUDIT_MESSAGEBODY_FILESYSTEM_STORAGEPATH: /var/servicecontrol/audit-bodies
+      SERVICECONTROLQUEUEADDRESS: Particular.ServiceControl
+    volumes:
+      - audit-bodies:/var/servicecontrol/audit-bodies
+    command: --setup-and-run
+    restart: unless-stopped
+    depends_on:
+      bodies-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  servicecontrol-monitoring:
+    image: particular/servicecontrol-monitoring:${SERVICECONTROL_TAG}
+    env_file: .env
+    restart: unless-stopped
+    command: --setup-and-run
+    ports:
+      - "33633:33633"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  servicepulse:
+    image: particular/servicepulse:${SERVICEPULSE_TAG}
+    ports:
+      - "9090:9090"
+    environment:
+      SERVICECONTROL_URL: http://servicecontrol:33333
+      MONITORING_URL: http://servicecontrol-monitoring:33633
+    restart: unless-stopped
+    depends_on:
+      servicecontrol:
+        condition: service_healthy
+      servicecontrol-monitoring:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    restart: unless-stopped
+    healthcheck:
+      test: rabbitmq-diagnostics check_port_connectivity
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      start_interval: 10s
+      retries: 3
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+volumes:
+  rabbitmq-data:
+  error-bodies:
+  audit-bodies:
