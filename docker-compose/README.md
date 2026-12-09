@@ -57,7 +57,7 @@ For SQL Server, use `compose-sqlserver.yml` and `.env.sqlserver`.
 
 ### Implementation details
 
-- SQL Server and PostgreSQL storage keep large and binary message bodies in an [external message body store](https://docs.particular.net/servicecontrol/storage/external-body/). These files use file system storage with a named volume for each instance (`error-bodies` and `audit-bodies`). Instances must not share a body directory.
+- SQL Server and PostgreSQL storage keep large and binary message bodies in an [external message body store](https://docs.particular.net/servicecontrol/storage/external-body/). These samples use file system storage with a named volume for each instance (`error-bodies` and `audit-bodies`). Instances must not share a body directory.
 - The `bodies-init` container makes the volumes writable by the ServiceControl container user (UID 1654). Without it the instances fail to start.
 - The retention periods are set explicitly (`SERVICECONTROL_ERRORRETENTIONPERIOD`, `SERVICECONTROL_AUDIT_AUDITRETENTIONPERIOD`).
 - These files do not include the HTTPS and authentication settings from `compose-secure.yml`.
