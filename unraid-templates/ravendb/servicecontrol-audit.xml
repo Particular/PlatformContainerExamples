@@ -32,6 +32,7 @@ Additional optional environment variables can be configured. See "https://docs.p
   <DonateText/>
   <DonateLink/>
   <Requires>See "https://docs.particular.net/servicecontrol/audit-instances/deployment/containers" and "https://github.com/Particular/PlatformContainerExamples".</Requires>
+  <Config Name="STORAGETYPE" Target="STORAGETYPE" Default="RavenDB" Mode="" Description="The storage used by the instance. This template is configured for RavenDB." Type="Variable" Display="always" Required="true" Mask="false">RavenDB</Config>
   <Config Name="RAVENDB_CONNECTIONSTRING" Target="RAVENDB_CONNECTIONSTRING" Default="http://servicecontrol-db:8080" Mode="" Description="Provides the URL to connect to the database container that stores the instance's data. The database container should be exclusive to the instance, and not shared by any other ServiceControl instances." Type="Variable" Display="always" Required="true" Mask="false">http://servicecontrol-ravendb:8080</Config>
   <Config Name="TRANSPORTTYPE" Target="TRANSPORTTYPE" Default="" Mode="" Description="Determines the message transport used to communicate with message endpoints. See " Type="Variable" Display="always" Required="true" Mask="false"/>
   <Config Name="CONNECTIONSTRING" Target="CONNECTIONSTRING" Default="" Mode="" Description="Provides the connection information to connect to the chosen transport. The form of this connection string is different for every message transport. See " Type="Variable" Display="always" Required="true" Mask="false"/>

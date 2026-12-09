@@ -39,6 +39,7 @@ var CommonEnvVars = [
   { name: 'TRANSPORTTYPE', value: transportType }
   { name: 'PARTICULARSOFTWARE_LICENSE', secretRef: 'license' }
   { name: 'CONNECTIONSTRING', secretRef: 'connstr' }
+  { name: 'STORAGETYPE', value: 'RavenDB' }
   { name: 'RAVENDB_CONNECTIONSTRING', value: 'http://servicecontrol-db' }
   { name: 'REMOTEINSTANCES', value:'[{"api_uri":"http://audit/api"}]' }
 ]
