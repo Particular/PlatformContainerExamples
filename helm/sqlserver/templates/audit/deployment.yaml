@@ -74,10 +74,21 @@ spec:
               value: {{ required "transport.type is required" $.Values.transport.type | quote }}
             - name: CONNECTIONSTRING
               value: {{ required "transport.connectionString is required" $.Values.transport.connectionString | quote }}
-            - name: RAVENDB_CONNECTIONSTRING
-              value: {{ required "ravenDBUrl is required" (coalesce $instance.ravenDBUrl $.Values.audit.ravenDBUrl $.Values.ravenDBUrl) | quote }}
-            - name: RAVENDB_DATABASENAME
-              value: {{ printf "audit-%s" $instance.suffix | quote }}
+            - name: SERVICECONTROL_AUDIT_STORAGETYPE
+              value: "SQLServer"
+            - name: SERVICECONTROL_AUDIT_DATABASE_CONNECTIONSTRING
+              value: {{ required "databaseConnectionString is required" (coalesce $instance.databaseConnectionString $.Values.audit.databaseConnectionString $.Values.databaseConnectionString) | quote }}
+            # Each audit instance needs its own schema, or its own database
+            - name: SERVICECONTROL_AUDIT_DATABASE_SCHEMA
+              value: {{ printf "sc_audit_%s" $instance.suffix | quote }}
+            - name: SERVICECONTROL_AUDIT_AUDITRETENTIONPERIOD
+              value: {{ $.Values.audit.retentionPeriod | quote }}
+            {{- if $.Values.audit.bodyStorage.enabled }}
+            - name: SERVICECONTROL_AUDIT_MESSAGEBODY_STORAGETYPE
+              value: "FileSystem"
+            - name: SERVICECONTROL_AUDIT_MESSAGEBODY_FILESYSTEM_STORAGEPATH
+              value: "/var/servicecontrol/audit-bodies"
+            {{- end }}
             {{- if $instance.queue }}
             - name: SERVICEBUS_AUDITQUEUE
               value: {{ $instance.queue | quote }}
@@ -101,6 +112,17 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          {{- if $.Values.audit.bodyStorage.enabled }}
+          volumeMounts:
+            - name: bodies
+              mountPath: /var/servicecontrol/audit-bodies
+          {{- end }}
+      {{- if $.Values.audit.bodyStorage.enabled }}
+      volumes:
+        - name: bodies
+          persistentVolumeClaim:
+            claimName: {{ $instanceName }}-bodies
+      {{- end }}
       {{- with $.Values.audit.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

@@ -7,6 +7,7 @@ services:
     ports:
       - "33333:33333"
     environment:
+      STORAGETYPE: RavenDB
       RAVENDB_CONNECTIONSTRING: http://servicecontrol-db:8080
       REMOTEINSTANCES: '[{"api_uri":"http://servicecontrol-audit:44444/api"}]'
     command: --setup-and-run
@@ -32,6 +33,7 @@ services:
     ports:
       - "44444:44444"
     environment:
+      STORAGETYPE: RavenDB
       RAVENDB_CONNECTIONSTRING: http://servicecontrol-db:8080
       SERVICECONTROLQUEUEADDRESS: Particular.ServiceControl
     command: --setup-and-run

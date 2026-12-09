@@ -1,0 +1,21 @@
+{{- if and .Values.audit.enabled .Values.audit.bodyStorage.enabled }}
+{{- range $index, $instance := .Values.audit.instances }}
+{{- $instanceName := include "particular.audit.instanceName" (dict "suffix" $instance.suffix "context" $) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $instanceName }}-bodies
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "particular.audit.labels" $ | nindent 4 }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- with $.Values.audit.bodyStorage.storageClassName }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $.Values.audit.bodyStorage.size | quote }}
+---
+{{- end }}
+{{- end }}
