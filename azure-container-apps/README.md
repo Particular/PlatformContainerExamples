@@ -1,22 +1,35 @@
 # Deploying to Azure Container Apps
 
-This [Bicep file](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/file) provides an example of deploying [ServiceControl](https://docs.particular.net/servicecontrol/) and [ServicePulse](https://docs.particular.net/servicepulse/) to [Azure Container Apps hosting](https://learn.microsoft.com/en-us/azure/container-apps/overview).
+These [Bicep files](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/file) provide examples of deploying [ServiceControl](https://docs.particular.net/servicecontrol/) and [ServicePulse](https://docs.particular.net/servicepulse/) to [Azure Container Apps hosting](https://learn.microsoft.com/en-us/azure/container-apps/overview).
 
-This can be used as a starting point for a deployment script, but should not be used as-is.
+These can be used as a starting point for a deployment script, but should not be used as-is.
+
+## Variants
+
+There is one sample for each storage option supported by the ServiceControl error and audit instances. Pick one.
+
+| Folder | Storage | Message bodies |
+|-|-|-|
+| [`ravendb`](./ravendb/main.bicep) | RavenDB container, using an Azure Files share | Handled by RavenDB |
+| [`postgresql`](./postgresql/main.bicep) | An existing [PostgreSQL](https://docs.particular.net/servicecontrol/storage/postgresql/) database | Azure Blob Storage |
+| [`sqlserver`](./sqlserver/main.bicep) | An existing [SQL Server](https://docs.particular.net/servicecontrol/storage/sqlserver/) database | Azure Blob Storage |
 
 > [!WARNING]
-> RavenDB [does not support NFS-based file storage](https://ravendb.net/docs/article-page/6.2/csharp/start/installation/running-in-docker-container#requirements), which is the only type of storage that can be mounted to containers using Azure Container Apps. [RavenDB Cloud](https://ravendb.net/cloud) is another option for Azure Container Apps hosted ServiceControl containers.
+> For the `ravendb` sample, RavenDB [does not support NFS-based file storage](https://ravendb.net/docs/article-page/6.2/csharp/start/installation/running-in-docker-container#requirements), which is the only type of storage that can be mounted to containers using Azure Container Apps. [RavenDB Cloud](https://ravendb.net/cloud) is another option for Azure Container Apps hosted ServiceControl containers.
 
 ## Usage
 
+Replace `<variant>` with `ravendb`, `postgresql` or `sqlserver`.
+
 ```pwsh
 az deployment group create
-  --template-file ravendb/main.bicep
+  --template-file <variant>/main.bicep
   --resource-group <DEPLOYMENT_RESOURCE_GROUP_NAME>
   --parameters
     serviceControlVersion=latest
     servicePulseVersion=latest
-    storageAccountName=<VALUE>>
+    storageAccountName=<VALUE>
+    databaseConnectionString=<VALUE> # postgresql and sqlserver only
     serviceBusNamespaceName=<VALUE>
     serviceBusResourceGroup=<VALUE>
     dockerUser=<VALUE>
@@ -41,8 +54,13 @@ $LicenseText = Get-Content License.xml
 * Azure Service Bus is used as the NServiceBus transport.
 * The only externally-accessible data ingress is the ServicePulse container, which includes a [reverse proxy](https://docs.particular.net/servicepulse/containerization/#reverse-proxy) to serve the ServiceControl and Monitoring APIs.
 * The ServicePulse container is protected by authentication via [Microsoft Entra ID](https://learn.microsoft.com/en-us/azure/container-apps/authentication-entra), which requires [additional setup](#entra-principal-setup).
-* One instance of the [`servicecontrol-ravendb` container](https://docs.particular.net/servicecontrol/ravendb/containers) is used for both the [`servicecontrol`](https://docs.particular.net/servicecontrol/servicecontrol-instances/deployment/containers) and [`servicecontrol-audit`](https://docs.particular.net/servicecontrol/audit-instances/deployment/containers) containers.
+* In the `ravendb` sample, one instance of the [`servicecontrol-ravendb` container](https://docs.particular.net/servicecontrol/ravendb/containers) is used for both the [`servicecontrol`](https://docs.particular.net/servicecontrol/servicecontrol-instances/deployment/containers) and [`servicecontrol-audit`](https://docs.particular.net/servicecontrol/audit-instances/deployment/containers) containers.
   * _A single database container should not be shared between multiple ServiceControl instances in production scenarios._
+* The `postgresql` and `sqlserver` samples do not create a database. You supply the connection string of an existing database, which must already exist and have the [permissions](https://docs.particular.net/servicecontrol/storage/postgresql/#database-permissions) the storage guide describes. For SQL Server, [Full-Text Search](https://docs.particular.net/servicecontrol/storage/sqlserver/#prepare-the-database) must be installed, which rules out a plain `mcr.microsoft.com/mssql/server` container; Azure SQL Database or Azure SQL Managed Instance support it.
+  * The error and audit instances use different schemas, so they can share one database.
+  * The samples pass the connection string as a secret, which includes the database password. Consider Microsoft Entra authentication (see the storage guides) for production.
+* The `postgresql` and `sqlserver` samples store message bodies in [Azure Blob Storage](https://docs.particular.net/servicecontrol/storage/external-body/azure-blob) in the storage account created by the template, in the `error-bodies` and `audit-bodies` containers, using the storage account key.
+* The `postgresql` and `sqlserver` samples set explicit retention periods (15 days for errors, 30 days for audit).
 
 ## Parameters
 
@@ -51,7 +69,8 @@ $LicenseText = Get-Content License.xml
 | `serviceControlVersion` | `latest` | The tag (version) for ServiceControl. Valid tags can be found on [Docker Hub](https://hub.docker.com/r/particular/servicecontrol/tags). |
 | `servicePulseVersion` | `latest` | The tag (version) for ServicePulse. Valid tags can be found on [Docker Hub](https://hub.docker.com/r/particular/servicepulse/tags). |
 | `location` | _Resource group default location_ | The Azure data center location for deployment. Defaults to the default location for the resource group targeted by the deployment. |
-| `storageAccountName` | _None, Required_ | The name of a storage account to create to host a file share for database storage. Must obey [storage account name requirements](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview#storage-account-name). |
+| `storageAccountName` | _None, Required_ | The name of a storage account to create. In the `ravendb` sample it hosts a file share for database storage; in the other samples it hosts the message body containers. Must obey [storage account name requirements](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview#storage-account-name). |
+| `databaseConnectionString` | _None, Required_ | `postgresql` and `sqlserver` samples only. The connection string of an existing database. |
 | `serviceBusNamespaceName` | _None, Required_ | The name of an Azure Service Bus namespace. Queues for ServiceControl will be created here. |
 | `serviceBusResourceGroup` | _Deployment resource group_ | A resource group name, if the Service Bus namespace is located in a different resource group from the deployment. |
 | `dockerUser` | _None, Required_ | A login username for Docker Hub, to prevent throttling when Azure Container Apps attempts to pull the images. |
