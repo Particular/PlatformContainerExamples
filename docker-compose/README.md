@@ -34,6 +34,34 @@ Once composed:
 - One instance of the [`servicecontrol-ravendb` container](https://docs.particular.net/servicecontrol/ravendb/containers) is used for both the [`servicecontrol`](https://docs.particular.net/servicecontrol/servicecontrol-instances/deployment/containers) and [`servicecontrol-audit`](https://docs.particular.net/servicecontrol/audit-instances/deployment/containers) containers.
   - _A single database container should not be shared between multiple ServiceControl instances in production scenarios._
 
+## Running with PostgreSQL or SQL Server storage
+
+The `compose-postgresql.yml` and `compose-sqlserver.yml` files run the same stack using [PostgreSQL](https://docs.particular.net/servicecontrol/storage/postgresql/) or [SQL Server](https://docs.particular.net/servicecontrol/storage/sqlserver/) storage instead of RavenDB. There is no database container; you supply an existing database and connection string.
+
+### Prerequisites
+
+- A database that already exists. ServiceControl creates the schemas and tables but not the database. The Error and Audit instances use different schemas, so they can share one database. Follow the storage guide for the required permissions; the same login is used for setup and normal operation here.
+- For SQL Server, [Full-Text Search](https://docs.particular.net/servicecontrol/storage/sqlserver/#prepare-the-database) must be installed. The `mcr.microsoft.com/mssql/server` image does not include it.
+- The database must be reachable from the containers. A database running on the Docker host is typically reachable at `host.docker.internal` (on Linux, this requires an `extra_hosts` entry mapping it to `host-gateway`).
+
+### Usage
+
+Set `DATABASE_CONNECTIONSTRING` in `.env.postgresql` or `.env.sqlserver`. That file is used for both compose interpolation (`--env-file`) and as the containers' `env_file`, so edit transport, license and tag settings there, not in `.env`. Then:
+
+```pwsh
+docker compose -f compose-postgresql.yml --env-file .env.postgresql pull
+docker compose -f compose-postgresql.yml --env-file .env.postgresql up -d
+```
+
+For SQL Server, use `compose-sqlserver.yml` and `.env.sqlserver`.
+
+### Implementation details
+
+- SQL Server and PostgreSQL storage keep large and binary message bodies in an [external message body store](https://docs.particular.net/servicecontrol/storage/external-body/). These files use file system storage with a named volume for each instance (`error-bodies` and `audit-bodies`). Instances must not share a body directory.
+- The `bodies-init` container makes the volumes writable by the ServiceControl container user (UID 1654). Without it the instances fail to start.
+- The retention periods are set explicitly (`SERVICECONTROL_ERRORRETENTIONPERIOD`, `SERVICECONTROL_AUDIT_AUDITRETENTIONPERIOD`).
+- These files do not include the HTTPS and authentication settings from `compose-secure.yml`.
+
 ## Running with HTTPS and authentication
 
 The `compose-secure.yml` file provides a configuration with HTTPS enabled and OAuth2/OIDC authentication using Microsoft Entra ID (Azure AD).
