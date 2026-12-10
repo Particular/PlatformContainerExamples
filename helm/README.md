@@ -100,6 +100,7 @@ transport:
 databaseConnectionString: "Host=my-postgres;Database=ServiceControl;Username=sc;Password=..."
 ```
 
+- Set `databaseConnectionString` in a values file, not with `helm --set`. `--set` treats commas as separators, so a connection string such as `Server=my-sql,1433;...` is silently truncated at the comma.
 - The connection string is passed as a plain environment variable, as the license is. Use a secret management approach appropriate for your cluster in production.
 - The error instance and each audit instance use their own schema, so they can share one database. An audit instance uses the schema `sc_audit_<suffix>`. Each can also have its own `databaseConnectionString`.
 - The same database role must be used for setup and for running the instances. See the database permission notes in the storage guides.
