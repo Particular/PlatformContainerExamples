@@ -33,7 +33,7 @@ The purpose of this image is to provide version parity between ServiceControl an
   <DonateLink/>
   <Requires>IMPORTANT: A single database container should not be shared between multiple ServiceControl instances in production scenarios.&#xD;
 &#xD;
-See "https://docs.particular.net/servicecontrol/ravendb/containers" and "https://github.com/Particular/PlatformContainerExamples".</Requires>
+Put all the Particular containers on one custom Docker network, not the default bridge, so they can reach each other by container name. See "https://docs.particular.net/servicecontrol/ravendb/containers" and "https://github.com/Particular/PlatformContainerExamples".</Requires>
   <Config Name="config" Target="/var/lib/ravendb/config" Default="/mnt/cache/appdata/servicecontrol_db/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false">/</Config>
   <Config Name="data" Target="/var/lib/ravendb/data" Default="/mnt/cache/appdata/servicecontrol_db/data/" Mode="rw" Description="" Type="Path" Display="always" Required="true" Mask="false"></Config>
   <Config Name="Web UI" Target="8080" Default="8080" Mode="tcp" Description="" Type="Port" Display="always" Required="true" Mask="false">8080</Config>

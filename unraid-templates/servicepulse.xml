@@ -12,6 +12,7 @@
   <Overview>Particular Software ServicePulse&#xD;
 &#xD;
 The 'particular/servicepulse' image is part of the Particular Service Platform, which includes the following images:&#xD;
+ - particular/servicecontrol-ravendb | The database used by the error/audit instances when they use RavenDB storage (https://docs.particular.net/servicecontrol/ravendb/containers)&#xD;
  - particular/servicecontrol | The primary/error instance, which includes error handling and recoverability (https://docs.particular.net/servicecontrol/servicecontrol-instances/)&#xD;
  - particular/servicecontrol-audit | The audit instance, which stores audit data, and can be scaled out to multiple audit instances (https://docs.particular.net/servicecontrol/audit-instances/)&#xD;
  - particular/servicecontrol-monitoring | The monitoring instance, which tracks runtime information like throughput, queue length, and other metrics (https://docs.particular.net/servicecontrol/monitoring-instances/)&#xD;
@@ -27,8 +28,8 @@ The 'particular/servicepulse' image is part of the Particular Service Platform, 
   <DateInstalled>1753682299</DateInstalled>
   <DonateText/>
   <DonateLink/>
-  <Requires>See "https://docs.particular.net/servicepulse/containerization/" and "https://github.com/Particular/PlatformContainerExamples".</Requires>
-  <Config Name="SERVICECONTROL_URL" Target="SERVICECONTROL_URL" Default="http://servicecontrol-error:33333" Mode="" Description="The ServiceControl URL points to the ServiceControl (Error) instance URL. ServicePulse requests to /api/* will be proxied to this URL in order to fetch ServiceControl data used by ServicePulse." Type="Variable" Display="always" Required="true" Mask="false">http://servicecontrol-error:33333</Config>
+  <Requires>Put all the Particular containers on one custom Docker network, not the default bridge, so they can reach each other by container name. See "https://docs.particular.net/servicepulse/containerization/" and "https://github.com/Particular/PlatformContainerExamples".</Requires>
+  <Config Name="SERVICECONTROL_URL" Target="SERVICECONTROL_URL" Default="http://servicecontrol:33333" Mode="" Description="The ServiceControl URL points to the ServiceControl (Error) instance URL. ServicePulse requests to /api/* will be proxied to this URL in order to fetch ServiceControl data used by ServicePulse. With PostgreSQL or SQL Server storage, use http://servicecontrol-postgresql:33333 or http://servicecontrol-sqlserver:33333." Type="Variable" Display="always" Required="true" Mask="false">http://servicecontrol:33333</Config>
   <Config Name="MONITORING_URL" Target="MONITORING_URL" Default="http://servicecontrol-monitoring:33633" Mode="" Description="The Monitoring URL points to the ServiceControl Monitoring instance URL. ServicePulse requests to /monitoring-api/* will be proxied to this URL in order to fetch monitoring data used by ServicePulse." Type="Variable" Display="always" Required="true" Mask="false">http://servicecontrol-monitoring:33633</Config>
   <Config Name="Web UI Port" Target="9090" Default="9090" Mode="tcp" Description="9090 is the canonical port exposed by ServicePulse within the container, though this port can be mapped to any desired external port." Type="Port" Display="always" Required="true" Mask="false">9090</Config>
   <TailscaleStateDir/>
