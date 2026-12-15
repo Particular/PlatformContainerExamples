@@ -1,16 +1,30 @@
 # Deploying to Unraid OS
 
-These [Unraid](https://unraid.net/) container templates run the [Particular Service Platform](https://docs.particular.net/platform/). The `ravendb` templates are also available directly within Unraid via its Community Apps section.
+These [Unraid](https://unraid.net/) container templates run the [Particular Service Platform](https://docs.particular.net/platform/). The RavenDB templates are also available directly within Unraid via its Community Apps section.
 
 ## Variants
 
-There is one set of templates for each storage option supported by the ServiceControl error and audit instances. Use the templates from one folder only; each set is self-contained.
+The ServiceControl error and audit instances have one folder of templates per storage option. Pick one storage option and use the error and audit templates from its folder. The monitoring and ServicePulse templates in this folder work with every storage option.
 
 | Folder | Storage | Database |
 |-|-|-|
 | [`ravendb`](./ravendb/) | RavenDB | The `servicecontrol-ravendb` container template, shared by the error and audit containers |
 | [`postgresql`](./postgresql/) | [PostgreSQL](https://docs.particular.net/servicecontrol/storage/postgresql/) | An existing database that you provide |
 | [`sqlserver`](./sqlserver/) | [SQL Server](https://docs.particular.net/servicecontrol/storage/sqlserver/) | An existing database that you provide, with Full-Text Search installed |
+
+The shared templates are [`servicecontrol-monitoring.xml`](./servicecontrol-monitoring.xml) and [`servicepulse.xml`](./servicepulse.xml). The ServicePulse `SERVICECONTROL_URL` defaults to the RavenDB error container, so with PostgreSQL or SQL Server set it to `http://servicecontrol-postgresql:33333` or `http://servicecontrol-sqlserver:33333`.
+
+## Put the containers on a custom network
+
+The containers reach each other by container name, for example `http://servicecontrol:33333`. Docker only resolves container names on a custom network, not on the default `bridge` network the templates start with.
+
+1. In **Settings > Docker** (advanced view), set **Preserve user defined networks** to **Yes**, so Unraid keeps the network when Docker restarts.
+2. Create the network: `docker network create particular`.
+3. In every template, set **Network Type** to `particular`.
+
+## RavenDB notes
+
+- The error and audit containers share one `servicecontrol-ravendb` database container. In production, [give each instance its own database container](https://docs.particular.net/servicecontrol/ravendb/containers), and point each instance's `RAVENDB_CONNECTIONSTRING` at its own one.
 
 ## PostgreSQL and SQL Server notes
 
