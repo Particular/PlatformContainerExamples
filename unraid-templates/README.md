@@ -4,15 +4,15 @@ These [Unraid](https://unraid.net/) container templates run the [Particular Serv
 
 ## Variants
 
-The ServiceControl error and audit instances have one template per storage option. Pick one storage option and use its error and audit templates. The monitoring and ServicePulse templates work with every storage option.
+The ServiceControl error and audit instances have one folder of templates per storage option. Pick one storage option and use the error and audit templates from its folder. The monitoring and ServicePulse templates in this folder work with every storage option.
 
-| Storage | Error and audit templates | Database |
+| Folder | Storage | Database |
 |-|-|-|
-| RavenDB | [`servicecontrol.xml`](./servicecontrol.xml), [`servicecontrol-audit.xml`](./servicecontrol-audit.xml) | The [`servicecontrol-ravendb.xml`](./servicecontrol-ravendb.xml) container template, shared by the error and audit containers |
-| [PostgreSQL](https://docs.particular.net/servicecontrol/storage/postgresql/) | [`servicecontrol-postgresql.xml`](./servicecontrol-postgresql.xml), [`servicecontrol-audit-postgresql.xml`](./servicecontrol-audit-postgresql.xml) | An existing database that you provide |
-| [SQL Server](https://docs.particular.net/servicecontrol/storage/sqlserver/) | [`servicecontrol-sqlserver.xml`](./servicecontrol-sqlserver.xml), [`servicecontrol-audit-sqlserver.xml`](./servicecontrol-audit-sqlserver.xml) | An existing database that you provide, with Full-Text Search installed |
+| [`ravendb`](./ravendb/) | RavenDB | The `servicecontrol-ravendb` container template, shared by the error and audit containers |
+| [`postgresql`](./postgresql/) | [PostgreSQL](https://docs.particular.net/servicecontrol/storage/postgresql/) | An existing database that you provide |
+| [`sqlserver`](./sqlserver/) | [SQL Server](https://docs.particular.net/servicecontrol/storage/sqlserver/) | An existing database that you provide, with Full-Text Search installed |
 
-The other templates are [`servicecontrol-monitoring.xml`](./servicecontrol-monitoring.xml) and [`servicepulse.xml`](./servicepulse.xml). The ServicePulse `SERVICECONTROL_URL` defaults to the RavenDB error container, so with PostgreSQL or SQL Server set it to `http://servicecontrol-postgresql:33333` or `http://servicecontrol-sqlserver:33333`.
+The shared templates are [`servicecontrol-monitoring.xml`](./servicecontrol-monitoring.xml) and [`servicepulse.xml`](./servicepulse.xml). The ServicePulse `SERVICECONTROL_URL` defaults to the RavenDB error container, so with PostgreSQL or SQL Server set it to `http://servicecontrol-postgresql:33333` or `http://servicecontrol-sqlserver:33333`.
 
 ## Put the containers on a custom network
 
